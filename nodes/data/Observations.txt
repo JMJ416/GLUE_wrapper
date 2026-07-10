@@ -1,0 +1,4 @@
+Number Site HarvestYear SowingDate Variety Date HarvestDate Date_BBCH30 Date_BBCH55 Date_BBCH90 Biomass EarsPerSqM Grain_Number ProteinContentGrain N_in_biomassHarvest Grain_Yield
+1 X095 2016 25/05/2016 odae 19/09/2016 19/09/2016 NA 26/07/2016 19/09/2016 NA NA NA NA NA 598
+2 X101 2016 25/05/2016 odae 17/09/2016 17/09/2016 NA 25/07/2016 17/09/2016 NA NA NA NA NA 766
+3 X833 2016 25/05/2016 odae 16/09/2016 16/09/2016 NA 21/07/2016 16/09/2016 NA NA NA NA NA 666

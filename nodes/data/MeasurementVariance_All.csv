@@ -1,0 +1,5 @@
+Name,STD,Variance,CV,Flag,Description
+Date_BBCH55,3,9,,1,"DOY of heading (BBCH55)"
+Date_BBCH90,5,25,,1,"DOY of harvest maturity (BBCH90)"
+Grain_Yield,,,0.1,2,"Harvest yield (kg/ha)"
+Biomass,,,0.1,2,"Aboveground biomass at harvest (kg/ha)"
