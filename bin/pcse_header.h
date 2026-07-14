@@ -586,19 +586,37 @@ static int simulate_task(const Args& A, int mpi_rank, int world_size, int task_i
         << "export LANG=C ; "
         << "export LC_ALL=C ; "
 
-        << "Rscript ../../../GLUE_multhr.r "
+        << "";  // Stage 7: R worker call replaced by Python worker below
+
+    // Stage 7 (req 2): the Python worker CLI must be provided and exist.
+    const char* wcli = getenv("GLUE_WORKER_CLI");
+    if (!wcli || !is_file(wcli)) {
+        std::cerr << "[Wrapper] ERROR: GLUE_WORKER_CLI not set or file missing: "
+                  << (wcli ? wcli : "(unset)") << std::endl;
+        MPI_Abort(MPI_COMM_WORLD, 3);
+    }
+    cmd << "python3 '" << wcli << "' "
         << "--run '"   << A.run_name   << "' "
         << "--input '" << A.input_path << "' "
+        << "--node-dir '" << A.node_dir << "' "
         << "--task "   << task_id
         << " --rank "  << mpi_rank
         << " --thread "<< tid
-
         << " --crop-name '" << A.crop_name << "'"
-        << " --var-name '"  << A.var_name  << "'";
+        << " --var-name '"  << A.var_name  << "'"
+        << " --serialization rcompat";
     
     if (A.glue_quiet) cmd << " --no-echo";
-    const int RSCRIPT_TIMEOUT_SEC = 30;
-    int code = run_shell_timeout(cmd.str(), RSCRIPT_TIMEOUT_SEC);
+    // Stage 7 (req 1): timeout from GLUE_WORKER_TIMEOUT_SEC; unset / non-integer
+    // / <= 0 falls back to the default 30 seconds.
+    int worker_timeout = 30;
+    if (const char* te = getenv("GLUE_WORKER_TIMEOUT_SEC")) {
+        errno = 0; char* endp = nullptr;
+        long v = strtol(te, &endp, 10);
+        if (endp && endp != te && *endp == '\0' && errno == 0 && v > 0 && v <= 100000)
+            worker_timeout = (int)v;
+    }
+    int code = run_shell_timeout(cmd.str(), worker_timeout);
 
     if (out) {
         out->task_id  = task_id;
